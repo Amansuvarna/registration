@@ -164,7 +164,7 @@ $(function () {
         if (res && res.success) { showSuccess(res.data); }
         else { $('#serverError').text('Unexpected server response. Please try again.').prop('hidden', false); toast('Registration failed.', 'bad'); }
       })
-      .fail(function (xhr) {
+      .fail(function (xhr, textStatus) {
         var res = xhr && xhr.responseJSON;
         if (res && res.errors) {
           problems = [];
@@ -174,7 +174,8 @@ $(function () {
             problems.push({ $el: $el, text: k.replace(/\[(\d+)\]\[(\w+)\]/, ' $1 $2') + ': ' + msg });
           });
           showSummary();
-        } else if (location.protocol === 'file:') {
+        } else if (location.protocol === 'file:' || textStatus === 'parsererror' || (xhr && [404, 405, 501].indexOf(xhr.status) !== -1)) {
+          // No PHP backend here (opened from a file, or a static host such as GitHub Pages)
           showSuccess(localResult());
         } else {
           $('#serverError').text('Could not reach the server. Please try again.').prop('hidden', false);
